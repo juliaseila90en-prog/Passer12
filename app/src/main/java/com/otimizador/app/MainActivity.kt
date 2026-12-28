@@ -69,7 +69,14 @@ class MainActivity : Activity() {
         status.text = "Passando..."
         Thread {
             try {
-                val p = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
+                val method = Shizuku::class.java.getDeclaredMethod(
+                    "newProcess",
+                    Array<String>::class.java,
+                    Array<String>::class.java,
+                    String::class.java
+                )
+                method.isAccessible = true
+                val p = method.invoke(null, arrayOf("sh", "-c", cmd), null, null) as java.lang.Process
                 val out = BufferedReader(InputStreamReader(p.inputStream)).readText()
                 val err = BufferedReader(InputStreamReader(p.errorStream)).readText()
                 p.waitFor()
